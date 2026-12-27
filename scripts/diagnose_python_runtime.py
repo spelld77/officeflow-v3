@@ -14,7 +14,7 @@ REQUIRED_DISTRIBUTIONS = (
     "alembic",
     "openpyxl",
     "platformdirs",
-    "PySide6",
+    "PySide6-Essentials",
     "python-dateutil",
     "SQLAlchemy",
     "tzdata",

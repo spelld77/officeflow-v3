@@ -18,14 +18,10 @@ def _dependency_name(specification: str) -> str:
 
 def test_runtime_lock_contains_every_application_dependency() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    declared = {
-        _dependency_name(item) for item in project["project"]["dependencies"]
-    }
+    declared = {_dependency_name(item) for item in project["project"]["dependencies"]}
     locked = {
         _dependency_name(line)
-        for line in (ROOT / "requirements-runtime.lock").read_text(
-            encoding="utf-8"
-        ).splitlines()
+        for line in (ROOT / "requirements-runtime.lock").read_text(encoding="utf-8").splitlines()
         if line and not line.startswith("#")
     }
 
@@ -35,9 +31,7 @@ def test_runtime_lock_contains_every_application_dependency() -> None:
 
 def test_python_runner_uses_production_data_and_pythonw() -> None:
     runner = (ROOT / "run-officeflow-python.cmd").read_text(encoding="utf-8")
-    development_runner = (ROOT / "run-officeflow-dev.cmd").read_text(
-        encoding="utf-8"
-    )
+    development_runner = (ROOT / "run-officeflow-dev.cmd").read_text(encoding="utf-8")
 
     assert 'set "OFFICEFLOW_DATA_DIR="' in runner
     assert "pythonw.exe" in runner
@@ -59,32 +53,42 @@ def test_user_cmd_files_keep_windows_line_endings() -> None:
 
 def test_python_setup_supports_online_offline_and_isolated_smoke_test() -> None:
     setup = (ROOT / "setup-officeflow-python.cmd").read_text(encoding="utf-8")
+    helper = (ROOT / "scripts/setup_python_runtime.py").read_text(encoding="utf-8")
 
-    assert "py -3.12 -m venv" in setup
-    assert "requirements-runtime.lock" in setup
-    assert "--no-index" in setup
+    assert "py -3.12" in setup
+    assert "setup_python_runtime.py" in setup
+    assert "requirements-runtime.lock" in helper
+    assert "--no-index" in helper
     assert 'if exist "wheelhouse\\*.whl"' in setup
-    assert "--smoke-test" in setup
-    assert "OfficeFlow-Python-Smoke" in setup
+    assert "--smoke-test" in helper
+    assert "with_pip=False" in helper
+    assert '"OFFICEFLOW_DATA_DIR"' in helper
     assert "requirements.lock" not in setup
 
 
 def test_python_package_builder_contains_required_user_files() -> None:
-    builder = (ROOT / "scripts" / "build-python-package.ps1").read_text(
-        encoding="utf-8"
-    )
+    builder = (ROOT / "scripts" / "build-python-package.ps1").read_text(encoding="utf-8")
 
     for expected in (
         "setup-officeflow-python.cmd",
         "run-officeflow-python.cmd",
         "diagnose-officeflow-python.cmd",
         "requirements-runtime.lock",
+        "setup_python_runtime.py",
+        "--prepare-wheels",
         "Python-실행안내.md",
         "OfficeFlow-사용자안내.html",
         "SHA256",
         "Remove-Item -LiteralPath $packageRoot",
     ):
         assert expected in builder
+
+
+def test_runtime_wheel_download_works_without_installed_pip() -> None:
+    script = (ROOT / "scripts/download-runtime-wheels.ps1").read_text(encoding="utf-8")
+    assert "setup_python_runtime.py" in script
+    assert "--prepare-wheels" in script
+    assert "-m pip" not in script
 
 
 def test_runtime_diagnostics_passes_in_isolated_data_directory(tmp_path: Path) -> None:

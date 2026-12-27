@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "3.0.19"
+  #define AppVersion "3.0.20"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\dist\OfficeFlow"

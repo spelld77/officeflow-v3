@@ -75,6 +75,8 @@ Get-ChildItem -LiteralPath $sourceRoot -Directory -Recurse |
     }
 Copy-Item -LiteralPath (Join-Path $projectRoot "scripts\diagnose_python_runtime.py") `
     -Destination (Join-Path $packageRoot "scripts")
+Copy-Item -LiteralPath (Join-Path $projectRoot "scripts\setup_python_runtime.py") `
+    -Destination (Join-Path $packageRoot "scripts")
 Copy-Item -LiteralPath (Join-Path $projectRoot "docs\11-python-runtime.md") `
     -Destination (Join-Path $packageRoot "Python-실행안내.md")
 Copy-Item -LiteralPath `
@@ -86,8 +88,13 @@ $wheels = @(
     Get-ChildItem -LiteralPath $wheelhouse -Filter "*.whl" -File -ErrorAction SilentlyContinue
 )
 if ($wheels.Count) {
-    Copy-Item -LiteralPath $wheelhouse -Destination $packageRoot -Recurse
-    Write-Host "오프라인 실행 라이브러리 $($wheels.Count)개를 포함합니다."
+    # Filter executable tools and console launchers before writing the ZIP.
+    & $python (Join-Path $projectRoot "scripts\setup_python_runtime.py") `
+        --wheelhouse $wheelhouse --prepare-wheels (Join-Path $packageRoot "wheelhouse")
+    if ($LASTEXITCODE -ne 0) {
+        throw "오프라인 실행 라이브러리 준비에 실패했습니다."
+    }
+    Write-Host "필요한 오프라인 실행 라이브러리를 포함합니다."
 } elseif ($RequireOfflineWheels) {
     throw "wheelhouse가 없습니다. scripts\download-runtime-wheels.ps1을 먼저 실행하세요."
 } else {

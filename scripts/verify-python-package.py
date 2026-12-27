@@ -31,7 +31,7 @@ def verify(archive: Path, python: Path, destination: Path, expected: str) -> Non
                     for part in parts
                 )
                 or name.suffix.lower()
-                in {".db", ".db-wal", ".db-shm", ".ofbackup", ".pyc", ".pyo", ".log"}
+                in {".db", ".db-wal", ".db-shm", ".ofbackup", ".pyc", ".pyo", ".log", ".exe"}
                 or (len(parts) > 1 and parts[1] in {"attachments", "backups", "logs"})
             ):
                 bad.append(entry.filename)
@@ -53,6 +53,7 @@ def verify(archive: Path, python: Path, destination: Path, expected: str) -> Non
             "run-officeflow-python.cmd",
             "diagnose-officeflow-python.cmd",
             "scripts/diagnose_python_runtime.py",
+            "scripts/setup_python_runtime.py",
             "packaging/windows/OfficeFlow-사용자안내.html",
             "src/officeflow/infrastructure/database/migrations/versions/0010_attachment_search.py",
             "src/officeflow/infrastructure/database/migrations/versions/0011_attachment_sort_order.py",
@@ -124,10 +125,11 @@ def verify(archive: Path, python: Path, destination: Path, expected: str) -> Non
     environment["PYTHONIOENCODING"] = "utf-8"
     environment["QT_QPA_PLATFORM"] = "offscreen"
     environment["OFFICEFLOW_DATA_DIR"] = str(destination / "isolated-data")
+    runtime_python = python.resolve()
 
     def run(*args: str) -> str:
         result = subprocess.run(
-            [str(python.resolve()), *args],
+            [str(runtime_python), *args],
             cwd=root,
             env=environment,
             text=True,
@@ -139,17 +141,11 @@ def verify(archive: Path, python: Path, destination: Path, expected: str) -> Non
         print(result.stdout, end="")
         return result.stdout
 
-    run(
-        "-m",
-        "pip",
-        "install",
-        "--disable-pip-version-check",
-        "--no-index",
-        "--no-build-isolation",
-        "--no-deps",
-        "-e",
-        str(root),
-    )
+    setup_arguments = [str(root / "scripts/setup_python_runtime.py")]
+    if (root / "wheelhouse").is_dir():
+        setup_arguments.extend(("--wheelhouse", str(root / "wheelhouse")))
+    run(*setup_arguments)
+    runtime_python = root / ".venv/Scripts/python.exe"
     imported = json.loads(
         run(
             "-c",

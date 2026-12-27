@@ -21,8 +21,8 @@ if ($version -ne "3.12") {
 }
 
 New-Item -ItemType Directory -Path $wheelhouse -Force | Out-Null
-& $python -m pip download --disable-pip-version-check --only-binary=:all: `
-    --dest $wheelhouse -r (Join-Path $projectRoot "requirements-runtime.lock")
+& $python (Join-Path $projectRoot "scripts\setup_python_runtime.py") `
+    --prepare-wheels $wheelhouse
 if ($LASTEXITCODE -ne 0) {
     throw "실행 라이브러리 다운로드에 실패했습니다."
 }

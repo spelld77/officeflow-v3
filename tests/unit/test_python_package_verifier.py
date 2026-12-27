@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
         "OfficeFlow-Python-3.0.3/.venv/config.txt",
         "OfficeFlow-Python-3.0.3/src/officeflow/__pycache__/main.pyc",
         "OfficeFlow-Python-3.0.3/src/officeflow.egg-info/PKG-INFO",
+        "OfficeFlow-Python-3.0.3/unused.exe",
     ],
 )
 def test_python_package_verifier_rejects_unsafe_or_developer_files(

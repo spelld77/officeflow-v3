@@ -6,29 +6,31 @@ OfficeFlow v3는 개인 업무, 기간 일정, 알림, 업무일지와 첨부파
 
 ## 현재 상태
 
-3.0.19는 첨부파일 보관함에서 선택한 여러 파일을 탐색기·바탕화면으로 끌어 복사하는 기능을 추가한다.
-드래그할 강조 선택은 체크한 저장 목록과 구분하며, 기존의 안전한 사본 준비 방식을 사용한다.
-구현·검증은 [98번](docs/98-document-browser-drag-design.md), 배포 결과는
-[100번](docs/100-release-checklist.md)을 따른다.
-**DB0018·전체 백업 v3를 유지한다. 전환 전 전체 백업이 필요하며, 0018 DB/백업은 3.0.18 이상에서 사용한다.**
+3.0.20은 Python 설치 시 불필요한 개발 도구·명령행 실행기를 제외한다.
+전용 실행 환경의 EXE는 `python.exe`와 `pythonw.exe` 두 개이며,
+화면·알림·첨부·이미지 처리에 필요한 DLL과 플러그인을 함께 설치한다.
+정식 ZIP에 실행 라이브러리를 포함해 공식 Python 3.12 64비트가 설치된 PC에서는 오프라인으로 준비할 수 있다.
+배포 결과는 [101번 체크리스트](docs/101-release-checklist.md)를 따른다.
 
-최신 정식 버전은 [OfficeFlow 3.0.19](https://github.com/spelld77/officeflow-v3/releases/tag/v3.0.19)다.
-[Python ZIP 다운로드](https://github.com/spelld77/officeflow-v3/releases/download/v3.0.19/OfficeFlow-Python-3.0.19.zip)를
+**DB0018·전체 백업 v3를 사용한다. 업데이트 전 전체 백업을 만들고 기존 앱을 완전히 종료한다.
+0018 DB/백업은 3.0.18 이상에서 사용한다.**
+
+최신 정식 버전은 [OfficeFlow 3.0.20](https://github.com/spelld77/officeflow-v3/releases/tag/v3.0.20)이다.
+[Python ZIP 다운로드](https://github.com/spelld77/officeflow-v3/releases/download/v3.0.20/OfficeFlow-Python-3.0.20.zip)를
 별도 폴더에 풀고 `setup-officeflow-python.cmd` → `run-officeflow-python.cmd` 순서로 사용한다.
 
-- 단계: Phase 8 완료
-- 버전: OfficeFlow 3.0.19
-- 구현 상태: Python ZIP 실행·합성 자료 보존 검증을 마친 Windows 데스크톱 앱
-- 주요 개선: 첨부 종류 필터·작업본 출처·창 크기 기억·외부 폴더 연결·HTML/Excel 업무 보관·간편 시간 입력·캡처 이미지·썸네일
-- 대상 플랫폼: Windows 10/11
-- UI 기술: PySide6
-- 데이터 저장소: SQLite
-- 배포 형태: Python 3.12 실행용 ZIP (3.0.15부터 기본/현재 배포)
+- 단계는 Phase 8 완료다.
+- 현재 버전은 OfficeFlow 3.0.20이다.
+- Windows 10/11, Python 3.12 64비트에서 사용한다.
+- PySide6 화면과 SQLite 저장소를 사용한다.
+- Python ZIP으로 배포한다.
 
-3.0.14는 자원 정리·최근 업무 바로 찾기·완료 월별 보기를 추가한다.
-DB0017 색인만 추가하며 전체 백업 v3와 기존 업무·첨부 내용을 유지한다.
-기존 DB는 첫 실행에서 보호 사본을 만든 뒤 필요한 이행을 순서대로 적용한다.
-0017 DB와 이 DB가 포함된 백업은 **3.0.14 이상**에서 사용한다. 구버전 복귀에는 업데이트 전 자료가 필요하다.
+## 3.0.20 주요 개선
+
+설치 전에 불필요한 실행 도구와 실행기 생성 정보를 제외하고, 실행에 필요한 라이브러리를 설치한다.
+기존 `.venv`도 임시 환경에서 먼저 점검한 뒤 다시 구성하며, 최종 점검 실패 시 이전 환경을 복구한다.
+한글 폴더와 Windows 자동 시작을 지원하고, 필요성을 확인하지 않은 새 EXE는 설치를 중단해 안내한다.
+사용 방법과 검증 범위는 [3.0.20 릴리스 노트](docs/release-notes-3.0.20.md)를 따른다.
 
 ## 3.0.19 주요 개선
 
@@ -260,13 +262,17 @@ EXE·설치본·EXE가 들어 있는 Windows ZIP은 별도 요청 전에는 생�
 ## Python 실행 모드
 
 서명되지 않은 PyInstaller 실행 파일을 제한하지만 Python 실행은 허용된 PC에서는 별도의
-Python 모드를 사용할 수 있다. `dist/python/OfficeFlow-Python-3.0.18.zip`을 별도 폴더에 풀고
+Python 모드를 사용할 수 있다. `dist/python/OfficeFlow-Python-3.0.20.zip`을 별도 폴더에 풀고
 Python 3.12 64비트가 설치된 상태에서 최초 한 번
 `setup-officeflow-python.cmd`를 실행하고, 이후 `run-officeflow-python.cmd`를 더블클릭한다.
 
 실사용 Python 모드는 설치형과 동일한 `%LOCALAPPDATA%\OfficeFlow` 데이터를 사용한다.
 개발용 `run-officeflow-dev.cmd`는 격리된 `.local-data`를 사용하므로 혼동하지 않는다.
 자세한 내용은 [Python 실행 안내](docs/11-python-runtime.md)를 참고한다.
+
+3.0.20의 설치 개선으로 전용 Python 환경의 EXE를 `python.exe`와 `pythonw.exe`로 줄였다.
+설치 전에 라이브러리 개발 도구·명령행 실행기 생성을 제외하고, 기존 환경도 재준비할 수 있다.
+실제 업무용 DLL·이미지 플러그인·라이선스는 유지한다. 적용 방식은 Python 실행 안내를 따른다.
 
 업데이트하려면 기존 OfficeFlow를 완전히 종료하고 수동 백업을 만든 뒤 새 Python ZIP을
 별도 폴더에 압축 해제한다. `setup-officeflow-python.cmd`를 한 번 실행한 후
